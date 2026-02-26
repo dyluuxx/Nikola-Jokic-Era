@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nuggets Win Probability - Jokić Era</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0e1117;
+      color: #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 60px;
+    }
+    h1 { font-size: 2em; color: #FDB927; text-align: center; margin-bottom: 6px; }
+    .subtitle { color: #888; font-size: 0.95em; margin-bottom: 32px; text-align: center; }
+    .chart-wrap {
+      background: #1a1f2e;
+      border-radius: 16px;
+      padding: 30px 30px 20px;
+      width: 900px;
+      max-width: 100%;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.5);
+      border: 1px solid #2a2f40;
+      margin-bottom: 16px;
+    }
+    /* Toggle pills */
+    .toggles-wrap {
+      width: 900px;
+      max-width: 100%;
+      background: #1a1f2e;
+      border: 1px solid #2a2f40;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .toggles-divider {
+      width: 1px;
+      height: 24px;
+      background: #2a2f40;
+      margin: 0 4px;
+    }
+    .toggle-btn {
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--c);
+      background: var(--c);
+      color: #0e1117;
+      cursor: pointer;
+      font-size: 0.82em;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background 0.12s, color 0.12s, opacity 0.12s;
+      white-space: nowrap;
+    }
+    .toggle-btn.off {
+      background: transparent;
+      color: #555;
+      border-color: #2e3347;
+    }
+    .toggle-btn:hover { opacity: 0.85; }
+    .util-btn {
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid #3a3f52;
+      background: transparent;
+      color: #888;
+      cursor: pointer;
+      font-size: 0.78em;
+      font-family: inherit;
+      transition: color 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+    .util-btn:hover { color: #ccc; border-color: #666; }
+    /* Table */
+    table {
+      width: 900px;
+      max-width: 100%;
+      border-collapse: collapse;
+      background: #1a1f2e;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #2a2f40;
+      font-size: 0.88em;
+    }
+    th {
+      background: #252a3a;
+      padding: 10px 14px;
+      text-align: left;
+      color: #aaa;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8em;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 9px 14px;
+      border-top: 1px solid #2a2f40;
+      color: #ddd;
+      transition: opacity 0.15s;
+    }
+    tr.row-hidden td { opacity: 0.2; }
+    tr:not(.row-hidden):hover td { background: #1f2535; }
+    .dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .note { font-size: 0.75em; color: #555; text-align: center; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <h1>🏀 Nikola Jokić Era</h1>
+  <div class="subtitle">Denver Nuggets average win probability by quarter · All regular seasons 2015-16 to 2025-26</div>
+
+  <div class="chart-wrap">
+    <canvas id="chart" height="110"></canvas>
+  </div>
+
+  <div class="toggles-wrap" id="toggles"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Season</th>
+        <th>Games</th>
+        <th>End Q1</th>
+        <th>Halftime</th>
+        <th>End Q3</th>
+        <th>End of Game</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-season-index="0">
+        <td><span class="dot" style="background:#86efac"></span>2017-18</td>
+        <td>82/82</td>
+        <td>51.6%</td><td>52.1%</td><td>55.8%</td><td>56.3%</td>
+      </tr>
+      <tr data-season-index="1">
+        <td><span class="dot" style="background:#fcd34d"></span>2018-19</td>
+        <td>82/82</td>
+        <td>61.2%</td><td>58.4%</td><td>57.3%</td><td>64.7%</td>
+      </tr>
+      <tr data-season-index="2">
+        <td><span class="dot" style="background:#f9a8d4"></span>2019-20 (Bubble)</td>
+        <td>72/73</td>
+        <td>57.0%</td><td>54.5%</td><td>58.9%</td><td>62.4%</td>
+      </tr>
+      <tr data-season-index="3">
+        <td><span class="dot" style="background:#c4b5fd"></span>2020-21</td>
+        <td>72/72</td>
+        <td>63.8%</td><td>64.5%</td><td>61.3%</td><td>63.4%</td>
+      </tr>
+      <tr data-season-index="4">
+        <td><span class="dot" style="background:#fb923c"></span>2021-22 (1st MVP)</td>
+        <td>82/82</td>
+        <td>60.6%</td><td>62.1%</td><td>61.9%</td><td>57.6%</td>
+      </tr>
+      <tr data-season-index="5">
+        <td><span class="dot" style="background:#FDB927"></span>2022-23 (Champions 🏆)</td>
+        <td>82/82</td>
+        <td>61.5%</td><td>59.4%</td><td>59.6%</td><td>62.2%</td>
+      </tr>
+      <tr data-season-index="6">
+        <td><span class="dot" style="background:#34d399"></span>2023-24 (3rd MVP)</td>
+        <td>82/82</td>
+        <td>65.8%</td><td>61.1%</td><td>64.2%</td><td>70.4%</td>
+      </tr>
+      <tr data-season-index="7">
+        <td><span class="dot" style="background:#60a5fa"></span>2024-25</td>
+        <td>82/82</td>
+        <td>56.9%</td><td>54.3%</td><td>58.1%</td><td>58.0%</td>
+      </tr>
+      <tr data-season-index="8">
+        <td><span class="dot" style="background:#ffffff"></span>2025-26 (Current)</td>
+        <td>59/59</td>
+        <td>59.7%</td><td>61.0%</td><td>66.3%</td><td>62.4%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">Win probability data via ESPN. Pre-game baseline fixed at 50%. End-of-game WP tracks approximately to each season's actual win rate.</div>
+
+  <script>
+    const SEASONS = [
+      { label: '2017-18',            color: '#86efac' },
+      { label: '2018-19',            color: '#fcd34d' },
+      { label: '2019-20 (Bubble)',   color: '#f9a8d4' },
+      { label: '2020-21',            color: '#c4b5fd' },
+      { label: '2021-22 (1st MVP)',  color: '#fb923c' },
+      { label: '2022-23 (Champs 🏆)', color: '#FDB927' },
+      { label: '2023-24 (3rd MVP)',  color: '#34d399' },
+      { label: '2024-25',            color: '#60a5fa' },
+      { label: '2025-26 (Current)', color: '#ffffff' },
+    ];
+
+    const DATASETS_RAW = [
+      { label: '2017-18',            data: [50, 51.59, 52.14, 55.81, 56.30], color: '#86efac', w: 2 },
+      { label: '2018-19',            data: [50, 61.22, 58.38, 57.34, 64.67], color: '#fcd34d', w: 2 },
+      { label: '2019-20 (Bubble)',   data: [50, 57.01, 54.55, 58.88, 62.42], color: '#f9a8d4', w: 2 },
+      { label: '2020-21',            data: [50, 63.76, 64.51, 61.33, 63.44], color: '#c4b5fd', w: 2 },
+      { label: '2021-22 (1st MVP)',  data: [50, 60.56, 62.06, 61.92, 57.60], color: '#fb923c', w: 2.5 },
+      { label: '2022-23 (Champs 🏆)', data: [50, 61.51, 59.38, 59.61, 62.25], color: '#FDB927', w: 4,  r: 6 },
+      { label: '2023-24 (3rd MVP)',  data: [50, 65.82, 61.05, 64.16, 70.44], color: '#34d399', w: 2.5 },
+      { label: '2024-25',            data: [50, 56.91, 54.31, 58.08, 57.97], color: '#60a5fa', w: 2 },
+      { label: '2025-26 (Current)', data: [50, 59.74, 61.05, 66.31, 62.44], color: '#ffffff', w: 2.5 },
+    ];
+
+    const datasets = [
+      ...DATASETS_RAW.map(d => ({
+        label: d.label,
+        data: d.data,
+        borderColor: d.color,
+        backgroundColor: 'transparent',
+        borderWidth: d.w || 2,
+        pointRadius: d.r || 4,
+        pointBackgroundColor: d.color,
+        tension: 0.3,
+        fill: false,
+      })),
+      {
+        label: '50% baseline',
+        data: [50, 50, 50, 50, 50],
+        borderColor: 'rgba(255,255,255,0.15)',
+        borderWidth: 1,
+        borderDash: [6, 4],
+        pointRadius: 0,
+        fill: false,
+      }
+    ];
+
+    const BASELINE_INDEX = datasets.length - 1;
+    const visible = new Set(DATASETS_RAW.map((_, i) => i));
+
+    const ctx = document.getElementById('chart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Game Start', 'End Q1', 'Halftime', 'End Q3', 'End of Game'],
+        datasets,
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            filter: item => item.dataset.label !== '50% baseline' && !item.dataset.hidden,
+            callbacks: {
+              label: c => ' ' + c.dataset.label + ': ' + c.parsed.y.toFixed(1) + '%'
+            }
+          }
+        },
+        scales: {
+          y: {
+            min: 30, max: 80,
+            title: { display: true, text: 'Win Probability (%)', color: '#aaa', font: { size: 12 } },
+            ticks: { color: '#aaa', callback: v => v + '%', stepSize: 5 },
+            grid: { color: 'rgba(255,255,255,0.06)' }
+          },
+          x: {
+            ticks: { color: '#bbb', font: { size: 12 } },
+            grid: { color: 'rgba(255,255,255,0.06)' }
+          }
+        }
+      }
+    });
+
+    const tableRows = document.querySelectorAll('tr[data-season-index]');
+
+    function applyVisibility() {
+      DATASETS_RAW.forEach((_, i) => {
+        const isOn = visible.has(i);
+        chart.data.datasets[i].hidden = !isOn;
+        if (tableRows[i]) tableRows[i].classList.toggle('row-hidden', !isOn);
+      });
+      chart.update();
+    }
+
+    function toggle(index, btn) {
+      if (visible.has(index)) {
+        visible.delete(index);
+        btn.classList.add('off');
+      } else {
+        visible.add(index);
+        btn.classList.remove('off');
+      }
+      applyVisibility();
+    }
+
+    // Build toggle pills
+    const togglesWrap = document.getElementById('toggles');
+
+    const allBtn = document.createElement('button');
+    allBtn.className = 'util-btn';
+    allBtn.textContent = 'All';
+    allBtn.addEventListener('click', () => {
+      DATASETS_RAW.forEach((_, i) => visible.add(i));
+      pillBtns.forEach(b => b.classList.remove('off'));
+      applyVisibility();
+    });
+
+    const noneBtn = document.createElement('button');
+    noneBtn.className = 'util-btn';
+    noneBtn.textContent = 'None';
+    noneBtn.addEventListener('click', () => {
+      visible.clear();
+      pillBtns.forEach(b => b.classList.add('off'));
+      applyVisibility();
+    });
+
+    togglesWrap.appendChild(allBtn);
+    togglesWrap.appendChild(noneBtn);
+
+    const divider = document.createElement('div');
+    divider.className = 'toggles-divider';
+    togglesWrap.appendChild(divider);
+
+    const pillBtns = DATASETS_RAW.map((d, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'toggle-btn';
+      btn.textContent = d.label;
+      btn.style.setProperty('--c', d.color);
+      btn.addEventListener('click', () => toggle(i, btn));
+      togglesWrap.appendChild(btn);
+      return btn;
+    });
+  </script>
+</body>
+</html>
